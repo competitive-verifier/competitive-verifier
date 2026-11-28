@@ -516,7 +516,10 @@ jobs:
     else
       inputHasYukicoder.checked = false
 
-    inputPrevResult.checked = urlParams.get("prev-result") != null
+    const usePrevResult = urlParams.get("prev-result");
+    if (usePrevResult != null) {
+      inputPrevResult.checked = Boolean(usePrevResult)
+    }
 
     const loadLanguages = () => {
       const input = urlParams.get("langs")
@@ -556,11 +559,7 @@ jobs:
       urlParams.set("tokens", "")
     }
 
-    if (inputPrevResult.checked) {
-      urlParams.set("prev-result", "")
-    } else {
-      urlParams.delete("prev-result")
-    }
+    urlParams.set("prev-result", Number(inputPrevResult.checked))
 
     const langs = []
     if (inputLangCpp.checked) langs.push("cpp")
