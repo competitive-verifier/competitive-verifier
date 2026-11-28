@@ -113,7 +113,6 @@ CXX_STANDARD_LIBS = {
 }
 
 C_STANDARD_LIBS = {
-    "assert.h",
     "complex.h",
     "ctype.h",
     "errno.h",
