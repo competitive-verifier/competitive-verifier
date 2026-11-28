@@ -8,7 +8,7 @@
 - [English Version](document.html)
 - [日本語バージョン](document.ja.html)
 
-## Automating the verification
+## Automating the verification: verify
 
 ### Supported judging platforms
 {:#supported-platforms}
@@ -303,7 +303,7 @@ int main()
 Use [https://github.com/competitive-verifier/csharp-resolver](competitive-verifier/csharp-resolver).
 
 
-## Generating Documentation
+## Generating Documentation: docs
 
 ### Embedding Markdown to pages for source codes
 

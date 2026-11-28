@@ -18,4 +18,7 @@ lang: ja
 1.  `README.md` に <input type="text" readonly id="badge-pages-raw"> と書き足す (バッジ <a id="badge-pages-link" target="_blank"><img id="badge-pages-img"></a> が貼られる)
 
 ## GitHub Actions テンプレート
+
 {%- include installer.template.html -%}
+
+[competitive-verifier/actions](https://github.com/competitive-verifier/actions/) でアクションを定義しています。各アクションの引数などは `action.yml` ファイルを参照ください。

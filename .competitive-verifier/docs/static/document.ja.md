@@ -11,7 +11,7 @@ lang: ja
 - [English Version](document.html)
 - [日本語バージョン](document.ja.html)
 
-## 各サービスでの自動検証
+## 各サービスでの自動検証: verify
 
 ### 対応サービス一覧
 {:#supported-platforms}
@@ -305,7 +305,7 @@ int main()
 
 [https://github.com/competitive-verifier/csharp-resolver](competitive-verifier/csharp-resolver) を使います。
 
-## ドキュメント生成
+## ドキュメント生成: docs
 
 ### ソースコードのページへの Markdown の埋め込み
 

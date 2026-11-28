@@ -19,4 +19,7 @@ redirect_from:
 1.  (Additional) Add <input type="text" readonly id="badge-pages-raw"> to `README.md` (The badge <a id="badge-pages-link" target="_blank"><img id="badge-pages-img"></a> will be added)
 
 ## GitHub Actions template
+
 {%- include installer.template.html -%}
+
+Actions are defined in [competitive-verifier/actions](https://github.com/competitive-verifier/actions/?utm_source=chatgpt.com). Refer to each action's `action.yml` file for its inputs and other details.
