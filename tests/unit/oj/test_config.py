@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
+from pydantic import __version__ as PYDANTIC_VERSION  # noqa: N812
 from pydantic_core import ErrorDetails
 
 from competitive_verifier.oj.languages import (
@@ -27,6 +28,10 @@ from competitive_verifier.oj.languages import (
     RustLanguage,
     UserDefinedLanguage,
     VerificationConfig,
+)
+
+PYDANTIC_ERROR_URL = "https://errors.pydantic.dev/" + ".".join(
+    PYDANTIC_VERSION.split(".")[:2]
 )
 
 default_languages: dict[str, Any] = {
@@ -246,7 +251,7 @@ test_oj_resolve_config_load_error_params: dict[
                 "loc": ("languages", "cpp", "environments", 0, "CXX"),
                 "msg": "Field required",
                 "type": "missing",
-                "url": "https://errors.pydantic.dev/2.12/v/missing",
+                "url": f"{PYDANTIC_ERROR_URL}/v/missing",
             },
         ],
     ),
@@ -269,7 +274,7 @@ test_oj_resolve_config_load_error_params: dict[
                 "loc": ("languages", "java", "execute"),
                 "msg": 'Value error, You cannot overwrite "execute" for Java language',
                 "type": "value_error",
-                "url": "https://errors.pydantic.dev/2.12/v/value_error",
+                "url": f"{PYDANTIC_ERROR_URL}/v/value_error",
             },
             {
                 "ctx": {
@@ -281,7 +286,7 @@ test_oj_resolve_config_load_error_params: dict[
                 "loc": ("languages", "java", "compile"),
                 "msg": 'Value error, You cannot overwrite "compile" for Java language',
                 "type": "value_error",
-                "url": "https://errors.pydantic.dev/2.12/v/value_error",
+                "url": f"{PYDANTIC_ERROR_URL}/v/value_error",
             },
         ],
     ),
@@ -305,7 +310,7 @@ test_oj_resolve_config_load_error_params: dict[
                 "loc": ("languages", "awk", "execute"),
                 "msg": "Field required",
                 "type": "missing",
-                "url": "https://errors.pydantic.dev/2.12/v/missing",
+                "url": f"{PYDANTIC_ERROR_URL}/v/missing",
             },
         ],
     ),
@@ -330,14 +335,14 @@ test_oj_resolve_config_load_error_params: dict[
                 "loc": ("languages", "awk", "execute"),
                 "msg": "Field required",
                 "type": "missing",
-                "url": "https://errors.pydantic.dev/2.12/v/missing",
+                "url": f"{PYDANTIC_ERROR_URL}/v/missing",
             },
             {
                 "input": {},
                 "loc": ("languages", "txt", "execute"),
                 "msg": "Field required",
                 "type": "missing",
-                "url": "https://errors.pydantic.dev/2.12/v/missing",
+                "url": f"{PYDANTIC_ERROR_URL}/v/missing",
             },
         ],
     ),
