@@ -11,7 +11,28 @@ lang: ja
 - [English Version](document.html)
 - [日本語バージョン](document.ja.html)
 
-## 各サービスでの自動検証
+## 各サービスでの自動検証: verify
+
+
+```yml
+      - uses: competitive-verifier/actions/verify@v2
+        with:
+          verify-files: verify.json
+          destination: ${{runner.temp}}/result.json
+          prev-result: prev-result.json
+          split-size: 20
+          split-index: 1
+          timeout: 1800
+        env:
+          YUKICODER_TOKEN: ${{secrets.YUKICODER_TOKEN}}
+```
+
+- verify-files: 後述の `oj-resolve` などで出力する verify_files.json。`competitive-verifier/actions/download-verify-artifact` アクションを使っている場合は自動で設定されるので不要。
+- destination: 実行結果JSONを出力するパス。
+- prev-result: 前回の実行結果JSONを渡すと更新のあったファイルと前回失敗していたファイルについてのみテストを行う。前回の実行結果そのものはファイルをコミットするなり `actions/cache` で保持する。
+- split-size: GitHub Actions で並列実行する際の並列実行数。テストがなるべく均等になるように分割される。
+- split-index: GitHub Actions で並列実行する際のインデックス。`matrix` を使って区別すると良い。
+- timeout: verify のタイムアウトを設定する。
 
 ### 対応サービス一覧
 {:#supported-platforms}
@@ -109,8 +130,23 @@ int main()
 ## 依存関係の解決
 ### oj-resolve
 
-Online Judge Verification Helper の機能を使って、ソースコードを解析します。
+Online Judge Verification Helper と同等の機能を使って、ソースコードを解析します。
 
+```yml
+      - uses: competitive-verifier/actions/oj-resolve@v2
+        with:
+          output-path: verify_files.json
+          # Specify patterns
+          include: your-own-include/
+          exclude: your-own-exclude/
+          # If you have config.toml
+          config: .competitive-verifier/config.toml
+```
+
+- output-path: verify_files.json の出力先。verify_files.json はファイル間の依存関係やテスト情報などを全て保持する。`verify` でも `docs` でも使用する。
+- include: もしも特定のファイルのみを対象にしたいならばディレクトリやファイルを指定する。ワイルドカードも使用可。
+- exclude: もしも特定のファイルを対象外にしたければディレクトリやファイルを指定する。ワイルドカードも使用可。
+- config: 下記で説明している config.toml のパス。各言語固有の設定を行う場合に必要。
 
 #### 対応している言語
 {:.no_toc}
@@ -305,7 +341,20 @@ int main()
 
 [https://github.com/competitive-verifier/csharp-resolver](competitive-verifier/csharp-resolver) を使います。
 
-## ドキュメント生成
+## ドキュメント生成: docs
+
+```yml
+      - uses: competitive-verifier/actions/docs@v2
+        with:
+          verify-result: ${{ runner.temp }}/result.json
+          destination: _jekyll
+          write-summary: true
+```
+
+- verify-result: verify の実行結果。並列実行した場合は `competitive-verifier/actions/merge-result` でマージしたもとを渡す。
+- destination: ドキュメントファイルの出力先。`actions/jekyll-build-pages` で使う。どこでもよいので _jekyll などとしておくと良い。
+- write-summary: GitHub Actions の実行サマリーを出力する。`true` 推奨。
+
 
 ### ソースコードのページへの Markdown の埋め込み
 
