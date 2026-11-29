@@ -23,6 +23,20 @@ jobs:
     uses: ./.github/workflows/test.yml
     with:
       coverage: ${{ github.event_name != 'pull_request' }}
+
+  all-test:
+    name: All tests
+    if: always()
+    runs-on: ubuntu-slim
+    needs: test
+    steps:
+      - name: tests are not success
+        if: needs.test.result != 'success'
+        run: |
+          echo "Matrix test job failed or was cancelled (result: ${{ needs.test.result }})"
+          exit 1
+      - run: echo "All tests passed"
+          
   verify-external:
     runs-on: ubuntu-latest
     steps:
