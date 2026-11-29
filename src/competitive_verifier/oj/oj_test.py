@@ -68,14 +68,14 @@ def run_command(
         try:
             stdout, _ = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
+            return None, None
+        else:
+            return stdout, proc.returncode
+        finally:
             if start_new_session:
                 with contextlib.suppress(ProcessLookupError):
                     os.killpg(proc.pid, signal.SIGKILL)
             proc.kill()
-            proc.communicate()
-            return None, None
-        else:
-            return stdout, proc.returncode
 
 
 def measure_command(
