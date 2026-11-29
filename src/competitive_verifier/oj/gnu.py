@@ -3,6 +3,7 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from functools import cache
@@ -87,6 +88,8 @@ class GnuTimeWrapper(contextlib.AbstractContextManager["GnuTimeRunner"]):
 
 @cache
 def time_command() -> str | None:
+    if sys.platform == "win32":
+        return None
     cmds = ["time", "gtime"]
     if os.name == "posix":
         cmds += ["/bin/time", "/usr/bin/time"]

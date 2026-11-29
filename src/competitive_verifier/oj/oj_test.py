@@ -1,9 +1,11 @@
+import contextlib
 import math
 import os
 import pathlib
 import platform
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -45,6 +47,37 @@ class OjExecInfo:
     """The returncode of the executed command"""
 
 
+def run_command(
+    command: list[str],
+    *,
+    env: dict[str, str] | None,
+    stdin: BinaryIO | int | None,
+    timeout: float | None,
+    start_new_session: bool,
+) -> tuple[str, int] | tuple[None, None]:
+    """Run `command` and return (stdout, returncode)."""
+    with subprocess.Popen(
+        command,
+        env=env,
+        stdin=stdin,
+        stdout=subprocess.PIPE,
+        stderr=sys.stderr,
+        encoding="utf-8",
+        start_new_session=start_new_session,
+    ) as proc:
+        try:
+            stdout, _ = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if start_new_session:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(proc.pid, signal.SIGKILL)
+            proc.kill()
+            proc.communicate()
+            return None, None
+        else:
+            return stdout, proc.returncode
+
+
 def measure_command(
     command: list[str] | str,
     *,
@@ -66,28 +99,21 @@ def measure_command(
         command = gw.get_command(command)
         begin = time.perf_counter()
 
+        if env is not None:
+            env = os.environ | env
+
         # We need kill processes called from the "time" command using process groups. Without this, orphans spawn. see https://github.com/kmyk/online-judge-tools/issues/640
+        # Do not use GNU time on Windows.
         start_new_session = gw.gnu_time is not None
 
         try:
-            if env is not None:
-                env = os.environ | env
-            proc = subprocess.run(
+            answer, returncode = run_command(
                 command,
                 env=env,
-                timeout=timeout,
                 stdin=stdin,
-                stdout=subprocess.PIPE,
-                stderr=sys.stderr,
-                encoding="utf-8",
+                timeout=timeout,
                 start_new_session=start_new_session,
-                check=False,
             )
-            answer = proc.stdout
-            returncode = proc.returncode
-        except subprocess.TimeoutExpired:
-            answer = None
-            returncode = None
         except Exception as e:
             logger.exception(
                 "'%s' is not executable.",
