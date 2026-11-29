@@ -16,26 +16,22 @@ def reset_time_command_cache():
     gnu.time_command.cache_clear()
 
 
-@pytest.mark.parametrize(
-    ("os_name", "expected"),
-    [
-        ("nt", ["time", "gtime"]),
-        (
-            "posix",
-            ["time", "gtime", "/bin/time", "/usr/bin/time"],
-        ),
-    ],
-)
-def test_find_gnu_time_candidate(
-    os_name: str,
-    expected: list[str],
-    mocker: MockerFixture,
-):
+def test_find_gnu_time_candidate(mocker: MockerFixture):
     find_gnu_time = mocker.patch.object(gnu, "_find_gnu_time", return_value=None)
-    with mock.patch("os.name", os_name):
+    with mock.patch("os.name", "posix"):
         gnu.time_command()
 
-    find_gnu_time.assert_called_once_with(expected)
+    find_gnu_time.assert_called_once_with(
+        ["time", "gtime", "/bin/time", "/usr/bin/time"]
+    )
+
+
+def test_find_gnu_time_candidate_windows(mocker: MockerFixture):
+    find_gnu_time = mocker.patch.object(gnu, "_find_gnu_time", return_value=None)
+    with mock.patch("os.name", "nt"):
+        gnu.time_command()
+
+    find_gnu_time.assert_not_called()
 
 
 @pytest.mark.parametrize(
