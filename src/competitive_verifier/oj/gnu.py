@@ -88,8 +88,6 @@ class GnuTimeWrapper(contextlib.AbstractContextManager["GnuTimeRunner"]):
 
 @cache
 def time_command() -> str | None:
-    if sys.platform == "win32":
-        return None
     cmds = ["time", "gtime"]
     if os.name == "posix":
         cmds += ["/bin/time", "/usr/bin/time"]
@@ -97,6 +95,8 @@ def time_command() -> str | None:
 
 
 def _find_gnu_time(gnu_time_candidate: list[str]) -> str | None:
+    if sys.platform == "win32":
+        return None
     for gnu_time in gnu_time_candidate:
         if check_gnu_time(gnu_time):
             return gnu_time
