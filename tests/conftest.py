@@ -55,3 +55,8 @@ def _typed_list(value: object, cls: type[TVal]) -> TypeGuard[list[TVal]]:
 @pytest.fixture(autouse=True)
 def force_not_github_actions(mocker: MockerFixture):
     mocker.patch.dict(os.environ, {"GITHUB_ACTIONS": ""})
+
+
+@pytest.fixture(autouse=True)
+def no_python_path(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("PYTHONPATH", raising=False)
