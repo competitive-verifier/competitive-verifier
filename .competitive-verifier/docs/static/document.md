@@ -214,6 +214,14 @@ There is no config now.
 
 You can customize the method to list depending files with `languages.rust.list_dependencies_backend` of `config.toml`.
 
+Dependency resolution is not supported with Cargo 1.100.0 or later.[#261](https://github.com/competitive-verifier/competitive-verifier/issues/261)
+
+If you are using Cargo 1.100.0 or later, we recommend pinning your Rust toolchain version to 1.99.0.
+
+```sh
+echo "1.99.0" > rust-toolchain
+```
+
 - `kind = "none"`
 
     This is the default behavoir.
