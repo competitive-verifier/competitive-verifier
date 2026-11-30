@@ -219,6 +219,14 @@ NIMFLAGS = ["-d:release", "--opt:speed"]
 
 依存ファイルを列挙する` の `languages.rust.list_dependencies_backend` で変更できます。
 
+Cargo 1.100.0 以降での依存関係解決には未対応です。[#261](https://github.com/competitive-verifier/competitive-verifier/issues/261)
+
+Cargo 1.100.0 以降を使用している場合は Rust ツールチェインのバージョンを を 1.99.0 に固定することを推奨します。
+
+```sh
+echo "1.99.0" > rust-toolchain
+```
+
 - `kind = "none"`
 
     デフォルトの動作です。
