@@ -230,6 +230,22 @@ def _list_dependencies_by_crate(
     return sorted(ret)
 
 
+def _dep_info_paths(metadata: dict[str, Any], target: dict[str, Any]):
+    """Yield candidate dep-info (``.d``) file paths for ``target``.
+
+    Cargo 1.100.0 changed the directory layout: for ordinary targets
+    (lib/bin/test/etc., i.e. neither build scripts nor examples) the dep-info
+    files moved from ``target/debug/deps`` to
+    ``target/debug/build/<pkg>/<hash>/out``. Older Cargo (<= 1.99) still uses
+    ``target/debug/deps``. Search both locations so ``oj-resolve`` works
+    regardless of the Cargo version used to build the project.
+    """
+    name = f"{_crate_name(target)}-*.d"
+    debug_dir = pathlib.Path(metadata["target_directory"], "debug")
+    yield from (debug_dir / "deps").glob(name)
+    yield from (debug_dir / "build").rglob(name)
+
+
 def _related_source_files(
     basedir: pathlib.Path, metadata: dict[str, Any]
 ) -> dict[pathlib.Path, frozenset[pathlib.Path]]:
@@ -288,9 +304,7 @@ def _related_source_files(
                 metadata["target_directory"], "debug", "examples"
             ).glob(f"{_crate_name(target)}-*.d")
         else:
-            dep_info_paths = pathlib.Path(
-                metadata["target_directory"], "debug", "deps"
-            ).glob(f"{_crate_name(target)}-*.d")
+            dep_info_paths = _dep_info_paths(metadata, target)
         for dep_info_path in sorted(
             dep_info_paths, key=lambda p: p.stat().st_mtime_ns, reverse=True
         ):
