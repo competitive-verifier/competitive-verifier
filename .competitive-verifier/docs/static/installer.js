@@ -123,7 +123,7 @@
 
         const includeParam = include ? `    ${yamlTextProperty('include', include)}` : '    # include: your-own-include/'
         const excludeParam = exclude ? `    ${yamlTextProperty('exclude', exclude)}` : '    # exclude: your-own-exclude/'
-        const configParam = configToml ? `    config: ${configToml}` : '    # config: .verify-helper/config.toml'
+        const configParam = configToml ? `    config: ${configToml}` : '    # config: .competitive-verifier/config.toml'
 
         let ojResolve = false
 

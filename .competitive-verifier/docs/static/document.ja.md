@@ -133,20 +133,20 @@ int main()
 Online Judge Verification Helper と同等の機能を使って、ソースコードを解析します。
 
 ```yml
-      - uses: competitive-verifier/actions/oj-resolve@v2
+        uses: competitive-verifier/actions/oj-resolve@v2
         with:
           output-path: verify_files.json
           # Specify patterns
           include: your-own-include/
           exclude: your-own-exclude/
-          # If you have config.toml
+          If you have config.toml
           config: .competitive-verifier/config.toml
 ```
 
-- output-path: verify_files.json の出力先。verify_files.json はファイル間の依存関係やテスト情報などを全て保持する。`verify` でも `docs` でも使用する。
-- include: もしも特定のファイルのみを対象にしたいならばディレクトリやファイルを指定する。ワイルドカードも使用可。
-- exclude: もしも特定のファイルを対象外にしたければディレクトリやファイルを指定する。ワイルドカードも使用可。
-- config: 下記で説明している config.toml のパス。各言語固有の設定を行う場合に必要。
+- `output-path`: verify_files.json の出力先。verify_files.json はファイル間の依存関係やテスト情報などを全て保持する。`verify` でも `docs` でも使用する。
+- `include`: もしも特定のファイルのみを対象にしたいならばディレクトリやファイルを指定する。ワイルドカードも使用可。
+- `exclude`: もしも特定のファイルを対象外にしたければディレクトリやファイルを指定する。ワイルドカードも使用可。
+- `config`: 下記で説明している config.toml のパス。各言語固有の設定を行う場合に必要。
 
 #### 対応している言語
 {:.no_toc}

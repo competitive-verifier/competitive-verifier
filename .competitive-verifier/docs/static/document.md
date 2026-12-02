@@ -135,7 +135,7 @@ Specify the document output mode.
           include: your-own-include/
           exclude: your-own-exclude/
           If you have config.toml
-          config: .verify-helper/config.toml
+          config: .competitive-verifier/config.toml
 ```
 
 - `output-path`: The output path for `verify_files.json`. This file contains all information about file dependencies, test information, and more. Used by both `verify` and `docs`.
