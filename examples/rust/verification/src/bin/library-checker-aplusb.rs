@@ -1,4 +1,4 @@
-// verification-helper: PROBLEM https://judge.yosupo.jp/problem/aplusb
+// competitive-verifier: PROBLEM https://judge.yosupo.jp/problem/aplusb
 
 use input::input;
 

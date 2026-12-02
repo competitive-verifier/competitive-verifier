@@ -4,6 +4,8 @@
 
 // With `custom-build` and `syn` crate, we can expand crate-level rustdocs.
 
+pub mod math;
+
 macro_rules! re_export(($($name:ident),* $(,)?) => ($(pub mod $name { pub use ::$name::*; })*));
 
 pub mod helloworld {

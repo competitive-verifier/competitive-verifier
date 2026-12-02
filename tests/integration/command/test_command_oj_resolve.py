@@ -8,7 +8,8 @@ from competitive_verifier import app
 from competitive_verifier.oj.languages import special_comments
 
 from .data.integration_data import IntegrationData
-from .types import FilePaths
+from .data.rust import RustWithoutConfigData
+from .types import ConfigDirSetter, FilePaths
 
 
 @pytest.fixture
@@ -54,6 +55,12 @@ def make_args() -> _ArgsFunc:
     return _make_args
 
 
+class Rust1_99(RustWithoutConfigData):  # noqa: N801
+    @classmethod
+    def input_name(cls) -> str:
+        return "RustData1.99"
+
+
 @pytest.mark.integration
 @pytest.mark.usefixtures("additional_path")
 @pytest.mark.order(-1000)
@@ -85,6 +92,20 @@ class TestCommandOjResolve:
         verify.write_text(stdout, encoding="utf-8")
 
         integration_data.assert_oj_resolve()
+
+    def test_test_oj_resolve_rust_1_99(
+        self,
+        make_args: _ArgsFunc,
+        capfd: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        file_paths: FilePaths,
+        set_config_dir: ConfigDirSetter,
+    ):
+        self.test_oj_resolve_by_lang_data(
+            make_args,
+            Rust1_99(monkeypatch, set_config_dir, file_paths),
+            capfd,
+        )
 
     @pytest.mark.usefixtures("setenv_resolve")
     def test_without_include_exclude(
