@@ -288,9 +288,15 @@ def _related_source_files(
                 metadata["target_directory"], "debug", "examples"
             ).glob(f"{_crate_name(target)}-*.d")
         else:
-            dep_info_paths = pathlib.Path(
-                metadata["target_directory"], "debug", "deps"
-            ).glob(f"{_crate_name(target)}-*.d")
+            dep_info_paths = itertools.chain(
+                pathlib.Path(metadata["target_directory"], "debug", "deps").glob(
+                    f"{_crate_name(target)}-*.d"
+                ),
+                pathlib.Path(metadata["target_directory"], "debug", "build").glob(
+                    f"*/*/out/{_crate_name(target)}-*.d"
+                ),
+            )
+
         for dep_info_path in sorted(
             dep_info_paths, key=lambda p: p.stat().st_mtime_ns, reverse=True
         ):

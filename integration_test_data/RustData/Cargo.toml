@@ -2,13 +2,10 @@
 members = ["verification/"]
 
 [package]
-name = "verification-helper-rust-example"
+name = "competitive-verifier-rust-example"
 version = "0.0.0"
 edition = "2018"
 publish = false
-
-[lib]
-name = "crate" # This crate itself is not intended to be used directly.
 
 [dependencies]
 verification-helper-rust-example-hello = { path = "crates/helloworld/hello" }
