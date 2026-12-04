@@ -15,23 +15,29 @@ on:
         default: false
         type: boolean
         description: coverage test
+env:
+  TZ: Asia/Tokyo
 jobs:
   test:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest]
         python:
           - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
           - "3.14"
+          - "3.15"
 
     runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v7
-
+      - name: GNU time
+        if: runner.os == 'macOS'
+        run: brew install gnu-time
       - name: Set up poetry
         run: pipx install poetry
       - name: Set up Python
@@ -49,14 +55,8 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: GNU time
-        if: runner.os == 'macOS'
-        run: brew install gnu-time
-
-      - name: Run test all
+      - name: Run test
         run: poetry run pytest ${{ inputs.coverage && '-vv --cov=src/ --cov-branch --cov-report=html:coverage' || '' }}
-        env:
-          TZ: Asia/Tokyo
 
       - name: Upload coverage
         if: inputs.coverage
@@ -66,3 +66,70 @@ jobs:
           path: |
             coverage/
           retention-days: 1
+  test-quick:
+    # integration tests are skipped on Windows and macOS.
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: GNU time
+        if: runner.os == 'macOS'
+        run: brew install gnu-time
+      - name: Set up poetry
+        run: pipx install poetry
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: |
+            3.10
+            3.11
+            3.12
+            3.13
+            3.14
+            3.15
+          cache: "poetry"
+
+      - name: Setup Python 3.10
+        run: |
+          poetry env use 3.10
+          poetry install --with test
+      - name: Run test Python 3.10
+        run: poetry run pytest
+
+      - name: Setup Python 3.11
+        run: |
+          poetry env use 3.11
+          poetry install --with test
+      - name: Run test Python 3.11
+        run: poetry run pytest
+
+      - name: Setup Python 3.12
+        run: |
+          poetry env use 3.12
+          poetry install --with test
+      - name: Run test Python 3.12
+        run: poetry run pytest
+
+      - name: Setup Python 3.13
+        run: |
+          poetry env use 3.13
+          poetry install --with test
+      - name: Run test Python 3.13
+        run: poetry run pytest
+
+      - name: Setup Python 3.14
+        run: |
+          poetry env use 3.14
+          poetry install --with test
+      - name: Run test Python 3.14
+        run: poetry run pytest
+
+      - name: Setup Python 3.15
+        run: |
+          poetry env use 3.15
+          poetry install --with test
+      - name: Run test Python 3.15
+        run: poetry run pytest
