@@ -1,22 +1,99 @@
-from typing import Any
+from typing import Any, NamedTuple
 
 import pytest
 
 from competitive_verifier.verify.split_state import SplitState
 
-test_split_by_split_state_params: list[tuple[SplitState, list[Any], list[Any]]] = [
-    (SplitState(size=3, index=0), [0, 1, 2, 3, 4], [0]),
-    (SplitState(size=3, index=1), [0, 1, 2, 3, 4], [1, 2]),
-    (SplitState(size=3, index=2), [0, 1, 2, 3, 4], [3, 4]),
-    (SplitState(size=6, index=4), [0, 1, 2, 3, 4], [4]),
-    (SplitState(size=6, index=5), [0, 1, 2, 3, 4], []),
-    (SplitState(size=3, index=2), ["a", "b", "c", "d", "e"], ["d", "e"]),
+
+class SplitStateTestParam(NamedTuple):
+    size: int
+    lst: list[Any]
+    expecteds: list[list[Any]]
+    head: list[Any] | None = None
+
+
+test_split_by_split_state_params: list[SplitStateTestParam] = [
+    SplitStateTestParam(
+        size=3,
+        lst=["a", "b", "c", "d", "e"],
+        expecteds=[["a"], ["b", "c"], ["d", "e"]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1, 2, 3, 4],
+        expecteds=[[0], [1, 2], [3, 4]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1, 2],
+        expecteds=[[0], [1], [2]],
+    ),
+    SplitStateTestParam(
+        size=4,
+        lst=[0, 1, 2],
+        expecteds=[[0], [1], [2], []],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1, 2, 3, 4],
+        head=[-1, -2, -3],
+        expecteds=[[-1, -2, -3], [0, 1], [2, 3, 4]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1, 2, 3, 4, 5],
+        head=[-1, -2, -3],
+        expecteds=[[-1, -2, -3], [0, 1, 2], [3, 4, 5]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1, 2, 3, 4, 5, 6],
+        head=[-1, -2, -3],
+        expecteds=[[-1, -2, -3], [0, 1, 2], [3, 4, 5, 6]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1, 2],
+        head=[-1, -2, -3],
+        expecteds=[[-1, -2, -3], [0], [1, 2]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0, 1],
+        head=[-1, -2, -3],
+        expecteds=[[-1, -2, -3], [0], [1]],
+    ),
+    SplitStateTestParam(
+        size=3,
+        lst=[0],
+        head=[-1, -2, -3],
+        expecteds=[[-1, -2, -3], [0], []],
+    ),
+    SplitStateTestParam(
+        size=1,
+        lst=[0, 1],
+        head=[-1, -2, -3],
+        expecteds=[
+            [-1, -2, -3, 0, 1],
+        ],
+    ),
 ]
 
 
-@pytest.mark.parametrize(
-    ("state", "lst", "expected"),
-    test_split_by_split_state_params,
-)
-def test_split_by_split_state(state: SplitState, lst: list[Any], expected: list[Any]):
-    assert state.split(lst) == expected
+@pytest.mark.parametrize(SplitStateTestParam._fields, test_split_by_split_state_params)
+def test_split_by_split_state(
+    size: int,
+    lst: list[Any],
+    head: list[Any],
+    expecteds: list[list[Any]],
+    subtests: pytest.Subtests,
+):
+    assert len(expecteds) == size
+    for i in range(size):
+        with subtests.test("split", index=i):
+            state = SplitState(size=size, index=i)
+            assert state.split(lst, head=head) == expecteds[i]
+    for i in [-1, size]:
+        with subtests.test("split out of index", index=i):
+            state = SplitState(size=size, index=i)
+            assert state.split(lst, head=head) == []
