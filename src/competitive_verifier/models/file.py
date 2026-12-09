@@ -126,6 +126,12 @@ class VerificationFile(BaseModel):
             v.is_lightweight for v in self.verification_list
         )
 
+    def is_http_request_verification(self) -> bool:
+        """Whether this verification performs http requests."""
+        return self.is_verification() and any(
+            v.require_http_request for v in self.verification_list
+        )
+
 
 class VerificationInput(BaseModel):
     files: dict[ForcePosixPath, VerificationFile] = Field(

@@ -12,6 +12,7 @@ import zipfile
 from abc import abstractmethod
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from functools import cache
 from io import BytesIO
 from logging import getLogger
 from typing import ClassVar, Optional, TypeVar
@@ -299,6 +300,10 @@ class YukicoderProblem(_BaseProblem):
         resp.raise_for_status()
         return "login-btn" not in str(resp.content)
 
+    @property
+    def require_http_request(self) -> bool:
+        return True
+
 
 class AOJProblem(_BaseProblem):
     def __init__(self, *, problem_id: str):
@@ -382,6 +387,10 @@ class AOJProblem(_BaseProblem):
 
         return None
 
+    @property
+    def require_http_request(self) -> bool:
+        return True
+
 
 class AOJArenaProblem(_BaseProblem):
     def __init__(self, *, arena_id: str, alphabet: str):
@@ -428,6 +437,10 @@ class AOJArenaProblem(_BaseProblem):
                 return cls(arena_id=fragment[0], alphabet=fragment[2].upper())
         return None
 
+    @property
+    def require_http_request(self) -> bool:
+        return True
+
 
 @dataclass
 class LocalProblem(TestCaseProvider):
@@ -470,6 +483,7 @@ def _subclasses_recursive(cls: type[Problem]) -> Iterable[type[Problem]]:
         yield from _subclasses_recursive(ch)
 
 
+@cache
 def problem_from_url(url: str) -> Problem | None:
     for ch in set(_subclasses_recursive(Problem)):
         if (problem := ch.from_url(url)) is not None:

@@ -10,6 +10,8 @@ from competitive_verifier.models import (
     CommandVerification,
     ConstVerification,
     FileResult,
+    LocalProblemVerification,
+    ProblemVerification,
     ResultStatus,
     VerificationFile,
     VerificationInput,
@@ -765,3 +767,149 @@ def test_current_verification_files(index: int, expected: dict[Path, Verificatio
     }
     assert resolver.remaining_verification_files == remaining_verification_files
     assert resolver.current_verification_files == expected
+
+
+def test_remaining_verification_files_problem(subtests: pytest.Subtests):
+    command_verification = VerificationFile(
+        verification=CommandVerification(command="true"),
+    )
+    local_problem_verification = VerificationFile(
+        verification=LocalProblemVerification(
+            input=pathlib.Path("./local"),
+            command="true",
+        ),
+    )
+    library_checker_verification = VerificationFile(
+        verification=ProblemVerification(
+            problem="https://judge.yosupo.jp/problem/aplusb",
+            command="true",
+        ),
+    )
+    yukicoder_verification = VerificationFile(
+        verification=ProblemVerification(
+            problem="https://yukicoder.me/problems/227",
+            command="true",
+        ),
+    )
+    aoj_verification = VerificationFile(
+        verification=ProblemVerification(
+            problem="http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=1169",
+            command="true",
+        ),
+    )
+    aoj_arena_verification = VerificationFile(
+        verification=ProblemVerification(
+            problem="https://onlinejudge.u-aizu.ac.jp/services/room.html#RitsCamp19Day2/problems/A",
+            command="true",
+        ),
+    )
+
+    verifications: dict[str, dict[str, VerificationFile | Any]] = {
+        "files": {
+            "dummy/0.py": {},
+            "foo/0.py": command_verification,
+            "bar/0.py": command_verification,
+            "baz/0.py": command_verification,
+            "dummy/1.py": {},
+            "foo/1.py": command_verification,
+            "bar/1.py": local_problem_verification,
+            "baz/1.py": library_checker_verification,
+            "hoge/1.py": yukicoder_verification,
+            "fuga/1.py": aoj_verification,
+            "piyo/1.py": aoj_arena_verification,
+            "dummy/2py": {},
+            "foo/2py": command_verification,
+            "bar/2py": local_problem_verification,
+            "baz/2py": command_verification,
+            "hoge/2py": local_problem_verification,
+            "fuga/2py": library_checker_verification,
+            "piyo/2py": library_checker_verification,
+            "yukicoder/0.py": yukicoder_verification,
+            "yukicoder/1.py": yukicoder_verification,
+            "yukicoder/2.py": yukicoder_verification,
+            "aoj/0.py": aoj_verification,
+            "aoj/1.py": aoj_verification,
+            "aoj/2.py": aoj_verification,
+            "aoj/3.py": aoj_arena_verification,
+            "aoj/4.py": aoj_arena_verification,
+            "aoj/5.py": aoj_arena_verification,
+        },
+    }
+
+    remaining_verification_files = {
+        pathlib.Path("foo/0.py"): command_verification,
+        pathlib.Path("bar/0.py"): command_verification,
+        pathlib.Path("baz/0.py"): command_verification,
+        pathlib.Path("foo/1.py"): command_verification,
+        pathlib.Path("bar/1.py"): local_problem_verification,
+        pathlib.Path("baz/1.py"): library_checker_verification,
+        pathlib.Path("hoge/1.py"): yukicoder_verification,
+        pathlib.Path("fuga/1.py"): aoj_verification,
+        pathlib.Path("piyo/1.py"): aoj_arena_verification,
+        pathlib.Path("foo/2py"): command_verification,
+        pathlib.Path("bar/2py"): local_problem_verification,
+        pathlib.Path("baz/2py"): command_verification,
+        pathlib.Path("hoge/2py"): local_problem_verification,
+        pathlib.Path("fuga/2py"): library_checker_verification,
+        pathlib.Path("piyo/2py"): library_checker_verification,
+        pathlib.Path("yukicoder/0.py"): yukicoder_verification,
+        pathlib.Path("yukicoder/1.py"): yukicoder_verification,
+        pathlib.Path("yukicoder/2.py"): yukicoder_verification,
+        pathlib.Path("aoj/0.py"): aoj_verification,
+        pathlib.Path("aoj/1.py"): aoj_verification,
+        pathlib.Path("aoj/2.py"): aoj_verification,
+        pathlib.Path("aoj/3.py"): aoj_arena_verification,
+        pathlib.Path("aoj/4.py"): aoj_arena_verification,
+        pathlib.Path("aoj/5.py"): aoj_arena_verification,
+    }
+
+    with subtests.test("resolve", i=0):
+        resolver = MockInputContainer(
+            verifications, split_state=SplitState(size=3, index=0)
+        )
+
+        assert resolver.remaining_verification_files == remaining_verification_files
+        assert resolver.current_verification_files == {
+            pathlib.Path("hoge/1.py"): yukicoder_verification,
+            pathlib.Path("fuga/1.py"): aoj_verification,
+            pathlib.Path("piyo/1.py"): aoj_arena_verification,
+            pathlib.Path("aoj/0.py"): aoj_verification,
+            pathlib.Path("aoj/1.py"): aoj_verification,
+            pathlib.Path("aoj/2.py"): aoj_verification,
+            pathlib.Path("aoj/3.py"): aoj_arena_verification,
+            pathlib.Path("aoj/4.py"): aoj_arena_verification,
+            pathlib.Path("aoj/5.py"): aoj_arena_verification,
+            pathlib.Path("yukicoder/0.py"): yukicoder_verification,
+            pathlib.Path("yukicoder/1.py"): yukicoder_verification,
+            pathlib.Path("yukicoder/2.py"): yukicoder_verification,
+        }
+
+    with subtests.test("resolve", i=1):
+        resolver = MockInputContainer(
+            verifications, split_state=SplitState(size=3, index=1)
+        )
+
+        assert resolver.remaining_verification_files == remaining_verification_files
+        assert resolver.current_verification_files == {
+            pathlib.Path("bar/0.py"): command_verification,
+            pathlib.Path("bar/1.py"): local_problem_verification,
+            pathlib.Path("bar/2py"): local_problem_verification,
+            pathlib.Path("baz/0.py"): command_verification,
+            pathlib.Path("baz/1.py"): library_checker_verification,
+            pathlib.Path("baz/2py"): command_verification,
+        }
+
+    with subtests.test("resolve", i=2):
+        resolver = MockInputContainer(
+            verifications, split_state=SplitState(size=3, index=2)
+        )
+
+        assert resolver.remaining_verification_files == remaining_verification_files
+        assert resolver.current_verification_files == {
+            pathlib.Path("foo/0.py"): command_verification,
+            pathlib.Path("foo/1.py"): command_verification,
+            pathlib.Path("foo/2py"): command_verification,
+            pathlib.Path("hoge/2py"): local_problem_verification,
+            pathlib.Path("fuga/2py"): library_checker_verification,
+            pathlib.Path("piyo/2py"): library_checker_verification,
+        }
