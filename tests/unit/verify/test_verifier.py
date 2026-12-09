@@ -870,14 +870,18 @@ def test_remaining_verification_files_problem(subtests: pytest.Subtests):
 
         assert resolver.remaining_verification_files == remaining_verification_files
         assert resolver.current_verification_files == {
-            pathlib.Path("bar/0.py"): command_verification,
-            pathlib.Path("bar/1.py"): local_problem_verification,
+            pathlib.Path("hoge/1.py"): yukicoder_verification,
+            pathlib.Path("fuga/1.py"): aoj_verification,
+            pathlib.Path("piyo/1.py"): aoj_arena_verification,
             pathlib.Path("aoj/0.py"): aoj_verification,
             pathlib.Path("aoj/1.py"): aoj_verification,
             pathlib.Path("aoj/2.py"): aoj_verification,
             pathlib.Path("aoj/3.py"): aoj_arena_verification,
             pathlib.Path("aoj/4.py"): aoj_arena_verification,
             pathlib.Path("aoj/5.py"): aoj_arena_verification,
+            pathlib.Path("yukicoder/0.py"): yukicoder_verification,
+            pathlib.Path("yukicoder/1.py"): yukicoder_verification,
+            pathlib.Path("yukicoder/2.py"): yukicoder_verification,
         }
 
     with subtests.test("resolve", i=1):
@@ -887,13 +891,11 @@ def test_remaining_verification_files_problem(subtests: pytest.Subtests):
 
         assert resolver.remaining_verification_files == remaining_verification_files
         assert resolver.current_verification_files == {
-            pathlib.Path("foo/0.py"): command_verification,
-            pathlib.Path("baz/0.py"): command_verification,
-            pathlib.Path("foo/1.py"): command_verification,
-            pathlib.Path("baz/1.py"): library_checker_verification,
-            pathlib.Path("fuga/1.py"): aoj_verification,
-            pathlib.Path("foo/2py"): command_verification,
+            pathlib.Path("bar/0.py"): command_verification,
+            pathlib.Path("bar/1.py"): local_problem_verification,
             pathlib.Path("bar/2py"): local_problem_verification,
+            pathlib.Path("baz/0.py"): command_verification,
+            pathlib.Path("baz/1.py"): library_checker_verification,
             pathlib.Path("baz/2py"): command_verification,
         }
 
@@ -904,12 +906,10 @@ def test_remaining_verification_files_problem(subtests: pytest.Subtests):
 
         assert resolver.remaining_verification_files == remaining_verification_files
         assert resolver.current_verification_files == {
-            pathlib.Path("hoge/1.py"): yukicoder_verification,
-            pathlib.Path("piyo/1.py"): aoj_arena_verification,
+            pathlib.Path("foo/0.py"): command_verification,
+            pathlib.Path("foo/1.py"): command_verification,
+            pathlib.Path("foo/2py"): command_verification,
             pathlib.Path("hoge/2py"): local_problem_verification,
             pathlib.Path("fuga/2py"): library_checker_verification,
             pathlib.Path("piyo/2py"): library_checker_verification,
-            pathlib.Path("yukicoder/0.py"): yukicoder_verification,
-            pathlib.Path("yukicoder/1.py"): yukicoder_verification,
-            pathlib.Path("yukicoder/2.py"): yukicoder_verification,
         }

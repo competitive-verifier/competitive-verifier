@@ -171,13 +171,22 @@ class InputContainer(ABC):
 
         else ``split_state.split(remaining_verification_files)``.
         """
-        if self.split_state is None:
+        if self.split_state is None or self.split_state.size <= 1:
             return self.remaining_verification_files
 
         lst = [(p, f) for p, f in self.remaining_verification_files.items()]
         lst.sort(key=lambda tup: tup[0])
 
-        return dict(self.split_state.split(lst))
+        web: list[tuple[pathlib.Path, VerificationFile]] = []
+        lib: list[tuple[pathlib.Path, VerificationFile]] = []
+        for p, f in lst:
+            if f.is_http_request_verification():
+                web.append((p, f))
+            else:
+                lib.append((p, f))
+
+        # Do not run AOJProblem and YukicoderProblem in parallel to avoid putting unnecessary load on their servers.
+        return dict(self.split_state.split(lib, head=web))
 
 
 class BaseVerifier(InputContainer):

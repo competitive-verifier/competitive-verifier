@@ -55,6 +55,10 @@ class TestCaseProvider(ABC):
         """
         return None
 
+    @property
+    def require_http_request(self) -> bool:
+        return False
+
 
 class Problem(TestCaseProvider):
     def __repr__(self) -> str:
