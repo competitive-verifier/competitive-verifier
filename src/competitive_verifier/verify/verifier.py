@@ -57,6 +57,7 @@ class InputContainer(ABC):
     prev_result: VerifyCommandResult | None
     change_detection: ChangeDetection
     split_state: SplitState | None
+    download: bool
 
     def __init__(
         self,
@@ -65,6 +66,7 @@ class InputContainer(ABC):
         verification_time: datetime.datetime,
         prev_result: VerifyCommandResult | None,
         split_state: SplitState | None,
+        download: bool = True,
         change_detection: ChangeDetection = "timestamp",
     ) -> None:
         self.verifications = verifications
@@ -72,6 +74,7 @@ class InputContainer(ABC):
         self.prev_result = prev_result
         self.change_detection = change_detection
         self.split_state = split_state
+        self.download = download
 
     @abstractmethod
     def get_file_timestamp(self, path: pathlib.Path) -> datetime.datetime: ...
@@ -179,11 +182,14 @@ class InputContainer(ABC):
 
         web: list[tuple[pathlib.Path, VerificationFile]] = []
         lib: list[tuple[pathlib.Path, VerificationFile]] = []
-        for p, f in lst:
-            if f.is_http_request_verification():
-                web.append((p, f))
-            else:
-                lib.append((p, f))
+        if self.download:
+            for p, f in lst:
+                if f.is_http_request_verification():
+                    web.append((p, f))
+                else:
+                    lib.append((p, f))
+        else:
+            lib = lst
 
         # Do not run AOJProblem and YukicoderProblem in parallel to avoid putting unnecessary load on their servers.
         return dict(self.split_state.split(lib, head=web))
@@ -206,6 +212,7 @@ class BaseVerifier(InputContainer):
         default_mle: float | None,
         prev_result: VerifyCommandResult | None,
         split_state: SplitState | None,
+        download: bool = True,
         verification_time: datetime.datetime | None = None,
         change_detection: ChangeDetection = "timestamp",
     ) -> None:
@@ -214,6 +221,7 @@ class BaseVerifier(InputContainer):
             verification_time=verification_time or _now(),
             prev_result=prev_result,
             split_state=split_state,
+            download=download,
             change_detection=change_detection,
         )
         self._input = verifications
@@ -233,7 +241,6 @@ class BaseVerifier(InputContainer):
         p: pathlib.Path,
         f: VerificationFile,
         *,
-        download: bool,
         deadline: float,
     ) -> list[VerificationResult]:
         logger.debug("%r", f)
@@ -241,7 +248,7 @@ class BaseVerifier(InputContainer):
         try:
             if time.perf_counter() > deadline:
                 raise VerifcationTimeoutError  # noqa: TRY301
-            if download:
+            if self.download:
                 run_download(f, check=True, group_log=False)
             else:
                 for v in f.verification_list:
@@ -311,11 +318,11 @@ class BaseVerifier(InputContainer):
                 )
         return verifications
 
-    def verify(self, *, download: bool = True) -> VerifyCommandResult:
+    def verify(self) -> VerifyCommandResult:
         start_time = time.perf_counter()
         deadline = start_time + self.timeout
 
-        if download:
+        if self.download:
             self.sync_testdata()
 
         with log.group("current_verification_files"):
@@ -342,7 +349,6 @@ class BaseVerifier(InputContainer):
                     verifications=self._enumerate_verifications(
                         p,
                         f,
-                        download=download,
                         deadline=deadline,
                     ),
                     content_hash=self.file_content_hash(p),
@@ -438,6 +444,7 @@ class Verifier(BaseVerifier):
         default_mle: float | None,
         prev_result: VerifyCommandResult | None,
         split_state: SplitState | None,
+        download: bool = True,
         verification_time: datetime.datetime | None = None,
         change_detection: ChangeDetection = "timestamp",
         use_git_timestamp: bool,
@@ -448,6 +455,7 @@ class Verifier(BaseVerifier):
             prev_result=prev_result,
             split_state=split_state,
             change_detection=change_detection,
+            download=download,
             timeout=timeout,
             default_tle=default_tle,
             default_mle=default_mle,

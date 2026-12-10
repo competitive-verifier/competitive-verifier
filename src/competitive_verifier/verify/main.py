@@ -176,10 +176,11 @@ class Verify(
             default_tle=self.default_tle,
             default_mle=self.default_mle,
             prev_result=prev_result,
+            download=self.download,
             change_detection=self.change_detection,
             split_state=self.split_state,
         )
-        result = verifier.verify(download=self.download)
+        result = verifier.verify()
         self.write_result(result)
 
         is_success = result.is_success()

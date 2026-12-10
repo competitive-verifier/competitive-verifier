@@ -51,6 +51,7 @@ class MockVerifier(BaseVerifier):
         prev_result: VerifyCommandResult | None = None,
         split_state: SplitState | None = None,
         file_hashes: dict[str, str] | None = None,
+        download: bool = False,
         change_detection: ChangeDetection = "timestamp",
     ) -> None:
         super().__init__(
@@ -59,6 +60,7 @@ class MockVerifier(BaseVerifier):
             prev_result=prev_result,
             split_state=split_state,
             change_detection=change_detection,
+            download=download,
             default_tle=10,
             default_mle=256,
             timeout=10,
@@ -463,9 +465,7 @@ def test_verify(
     mocker: MockerFixture,
 ):
     mocker.patch.object(pathlib.Path, "exists", return_value=True)
-    assert verifier.verify(download=False) == VerifyCommandResult.model_validate(
-        expected
-    )
+    assert verifier.verify() == VerifyCommandResult.model_validate(expected)
 
 
 test_verify_timeout_params: list[
@@ -677,7 +677,7 @@ def test_verify_timeout(
         "competitive_verifier.verify.verifier.run_download", return_value=True
     )
 
-    result = verifier.verify(download=False)
+    result = verifier.verify()
     assert result == VerifyCommandResult.model_validate(expected)
     download.assert_not_called()
 
@@ -711,8 +711,9 @@ def test_verify_download_error(
             }
         },
         verification_time=datetime.datetime(2007, 1, 2, 15, 4, 5),
+        download=True,
     )
-    result = verifier.verify(download=True)
+    result = verifier.verify()
     assert result.model_dump(exclude_none=True) == {
         "total_seconds": 4.0,
         "files": {
@@ -765,7 +766,7 @@ def test_verify_not_downloaded(
         },
         verification_time=datetime.datetime(2007, 1, 2, 15, 4, 5),
     )
-    result = verifier.verify(download=False)
+    result = verifier.verify()
     assert result.model_dump(exclude_none=True) == {
         "total_seconds": 4.0,
         "files": {
@@ -834,7 +835,7 @@ def test_verify_compile_error(
         },
         verification_time=datetime.datetime(2007, 1, 2, 15, 4, 5),
     )
-    result = verifier.verify(download=False)
+    result = verifier.verify()
     assert result.model_dump(exclude_none=True) == {
         "total_seconds": 6.0,
         "files": {
@@ -919,7 +920,7 @@ def test_verify_error(
         },
         verification_time=datetime.datetime(2007, 1, 2, 15, 4, 5),
     )
-    result = verifier.verify(download=False)
+    result = verifier.verify()
     assert result.model_dump(exclude_none=True) == {
         "total_seconds": 5.0,
         "files": {
@@ -985,7 +986,7 @@ def test_verify_failure(
         },
         verification_time=datetime.datetime(2007, 1, 2, 15, 4, 5),
     )
-    result = verifier.verify(download=False)
+    result = verifier.verify()
     assert result.model_dump(exclude_none=True) == {
         "total_seconds": 4.0,
         "files": {
@@ -1045,7 +1046,7 @@ def test_failure_result():
         },
         verification_time=datetime.datetime(2007, 1, 2, 15, 4, 5),
     )
-    result = verifier.verify(download=False)
+    result = verifier.verify()
     assert result.model_dump(exclude_none=True) == {
         "total_seconds": 3.0,
         "files": {
@@ -1140,8 +1141,9 @@ def test_verify_syncs_testdata_before_skip_selection(
         ),
         file_hashes={"test/foo.py": "hash-foo"},
         change_detection=change_detection,
+        download=download,
     )
-    result = verifier.verify(download=download)
+    result = verifier.verify()
 
     assert result.files[pathlib.Path("test/foo.py")].verifications[0].status == SUCCESS
     assert update.call_count == (1 if download else 0)
