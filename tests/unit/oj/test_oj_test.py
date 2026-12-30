@@ -1678,7 +1678,7 @@ def test_special_judge(
         str(testtemp / "1/actual.out"),
         str(testtemp / "expected"),
     ]
-    mock_measure.assert_called_once_with(check_cmd)
+    mock_measure.assert_called_once_with(check_cmd, timeout=None)
     assert caplog.records[0] == LogComparer(
         f"$ {check_cmd!s}",
         10,

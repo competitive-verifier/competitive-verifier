@@ -152,6 +152,7 @@ test_run_params: list[tuple[Verification, tuple[str | list[str]], dict[str, Any]
             "env": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -165,6 +166,7 @@ test_run_params: list[tuple[Verification, tuple[str | list[str]], dict[str, Any]
             "env": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -178,6 +180,7 @@ test_run_params: list[tuple[Verification, tuple[str | list[str]], dict[str, Any]
             "env": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -191,6 +194,7 @@ test_run_params: list[tuple[Verification, tuple[str | list[str]], dict[str, Any]
             "env": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -206,6 +210,7 @@ test_run_params: list[tuple[Verification, tuple[str | list[str]], dict[str, Any]
             "env": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -221,6 +226,7 @@ test_run_params: list[tuple[Verification, tuple[str | list[str]], dict[str, Any]
             "env": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
 ]
@@ -256,6 +262,7 @@ test_run_with_env_params: list[
             "cwd": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
         {"TOKEN": "DUMMY"},
     ),
@@ -271,6 +278,7 @@ test_run_with_env_params: list[
             "cwd": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
         {"TOKEN": "DUMMY"},
     ),
@@ -455,6 +463,7 @@ test_run_compile_params: list[
             "cwd": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -475,6 +484,7 @@ test_run_compile_params: list[
             "cwd": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -494,6 +504,7 @@ test_run_compile_params: list[
             "cwd": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -513,6 +524,7 @@ test_run_compile_params: list[
             "cwd": None,
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -535,6 +547,7 @@ test_run_compile_params: list[
             "cwd": pathlib.Path("~/foo"),
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
     (
@@ -557,6 +570,7 @@ test_run_compile_params: list[
             "cwd": pathlib.Path("~/foo"),
             "capture_output": False,
             "encoding": sys.stdout.encoding,
+            "timeout": None,
         },
     ),
 ]
@@ -635,6 +649,7 @@ class TestCommandVerification:
             check=False,
             cwd=None,
             encoding="utf-8",
+            timeout=None,
             env=None,
             shell=True,
             text=True,
@@ -652,6 +667,7 @@ class TestCommandVerification:
             check=False,
             cwd=None,
             encoding="utf-8",
+            timeout=None,
             env=None,
             shell=False,
             text=True,
@@ -677,6 +693,7 @@ class TestCommandVerification:
             check=False,
             cwd=None,
             encoding="utf-8",
+            timeout=None,
             env=None,
             shell=True,
             text=True,
@@ -690,6 +707,7 @@ class TestCommandVerification:
             check=False,
             cwd=pathlib.Path("/root"),
             encoding="utf-8",
+            timeout=None,
             env={"DEFAULT": "dd", "MOCK": "mocker"},
             shell=True,
             text=True,
@@ -720,6 +738,7 @@ class TestCommandVerification:
             check=False,
             cwd=None,
             encoding="utf-8",
+            timeout=None,
             env=None,
             shell=True,
             text=True,
@@ -735,6 +754,7 @@ class TestCommandVerification:
             check=False,
             cwd=pathlib.Path("/root"),
             encoding="utf-8",
+            timeout=None,
             env={"DEFAULT": "dd", "MOCK": "mocker"},
             shell=True,
             text=True,

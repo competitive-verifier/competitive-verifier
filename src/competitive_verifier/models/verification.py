@@ -1,3 +1,6 @@
+import math
+import subprocess
+import time
 from abc import ABC, abstractmethod
 from typing import Annotated, Literal, Protocol
 
@@ -12,6 +15,33 @@ from .shell import ShellCommand, ShellCommandLike
 
 class VerifcationTimeoutError(Exception):
     pass
+
+
+def remaining_seconds(deadline: float) -> float | None:
+    """Seconds left until ``deadline`` (a ``time.perf_counter()`` value).
+
+    ``None`` if there is no deadline.
+    """
+    if math.isinf(deadline):
+        return None
+    return max(0.0, deadline - time.perf_counter())
+
+
+def _exec_until(command: ShellCommandLike, *, deadline: float) -> bool:
+    """Run the command and return whether it succeeded.
+
+    Raises:
+        VerifcationTimeoutError: If the command doesn't finish by ``deadline``.
+    """
+    try:
+        return (
+            ShellCommand.parse_command_like(command)
+            .exec_command(text=True, timeout=remaining_seconds(deadline))
+            .returncode
+            == 0
+        )
+    except subprocess.TimeoutExpired as e:
+        raise VerifcationTimeoutError from e
 
 
 class VerificationParams(Protocol):
@@ -34,6 +64,8 @@ class BaseVerification(BaseModel, ABC):
     def run_compile_command(
         self,
         params: VerificationParams | None = None,
+        *,
+        deadline: float = float("inf"),
     ) -> bool: ...
 
     @property
@@ -90,6 +122,8 @@ class ConstVerification(BaseVerification):
     def run_compile_command(
         self,
         params: VerificationParams | None = None,
+        *,
+        deadline: float = float("inf"),
     ) -> bool:
         return True
 
@@ -122,20 +156,20 @@ class CommandVerification(BaseVerification):
     ) -> ResultStatus:
         if self.tempdir:
             self.tempdir.mkdir(parents=True, exist_ok=True)
-        c = ShellCommand.parse_command_like(self.command)
-        if c.exec_command(text=True).returncode == 0:
+        if _exec_until(self.command, deadline=deadline):
             return ResultStatus.SUCCESS
         return ResultStatus.FAILURE
 
     def run_compile_command(
         self,
         params: VerificationParams | None = None,
+        *,
+        deadline: float = float("inf"),
     ) -> bool:
         if self.compile:
             if self.tempdir:
                 self.tempdir.mkdir(parents=True, exist_ok=True)
-            c = ShellCommand.parse_command_like(self.compile)
-            return c.exec_command(text=True).returncode == 0
+            return _exec_until(self.compile, deadline=deadline)
         return True
 
 
@@ -226,10 +260,11 @@ class BaseProblemVerification(BaseVerification, ABC):
     def run_compile_command(
         self,
         params: VerificationParams | None = None,
+        *,
+        deadline: float = float("inf"),
     ) -> bool:
         if self.compile:
-            c = ShellCommand.parse_command_like(self.compile)
-            return c.exec_command(text=True).returncode == 0
+            return _exec_until(self.compile, deadline=deadline)
         return True
 
 
@@ -273,11 +308,16 @@ class LocalProblemVerification(BaseProblemVerification):
 
         return LocalProblem(self.input)
 
-    def run_compile_command(self, params: VerificationParams | None = None) -> bool:
+    def run_compile_command(
+        self,
+        params: VerificationParams | None = None,
+        *,
+        deadline: float = float("inf"),
+    ) -> bool:
         if self.tempdir is not None:
             self.tempdir.mkdir(parents=True, exist_ok=True)
 
-        return super().run_compile_command(params)
+        return super().run_compile_command(params, deadline=deadline)
 
 
 Verification = Annotated[
