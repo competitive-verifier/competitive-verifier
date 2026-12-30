@@ -37,6 +37,7 @@ class ShellCommand(BaseModel):
         check: bool = False,
         capture_output: bool = False,
         group_log: bool = False,
+        timeout: float | None = None,
     ) -> CompletedProcess[bytes]: ...
 
     @overload
@@ -47,6 +48,7 @@ class ShellCommand(BaseModel):
         check: bool = False,
         capture_output: bool = False,
         group_log: bool = False,
+        timeout: float | None = None,
     ) -> CompletedProcess[str]: ...
 
     def exec_command(
@@ -56,6 +58,7 @@ class ShellCommand(BaseModel):
         check: bool = False,
         capture_output: bool = False,
         group_log: bool = False,
+        timeout: float | None = None,
     ) -> CompletedProcess[str] | CompletedProcess[bytes]:
         return exec_command(
             command=self.command,
@@ -65,6 +68,7 @@ class ShellCommand(BaseModel):
             capture_output=capture_output,
             cwd=self.cwd,
             group_log=group_log,
+            timeout=timeout,
         )
 
     @classmethod

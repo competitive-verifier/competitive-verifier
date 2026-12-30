@@ -26,6 +26,7 @@ def exec_command(
     env: dict[str, str] | None = None,
     cwd: Optional["StrOrBytesPath"] = None,
     group_log: bool = False,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[bytes]: ...
 
 
@@ -39,6 +40,7 @@ def exec_command(
     env: dict[str, str] | None = None,
     cwd: Optional["StrOrBytesPath"] = None,
     group_log: bool = False,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str]: ...
 
 
@@ -52,6 +54,7 @@ def exec_command(
     env: dict[str, str] | None = None,
     cwd: Optional["StrOrBytesPath"] = None,
     group_log: bool = False,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str] | subprocess.CompletedProcess[bytes]: ...
 
 
@@ -64,6 +67,7 @@ def exec_command(
     env: dict[str, str] | None = None,
     cwd: Optional["StrOrBytesPath"] = None,
     group_log: bool = False,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str] | subprocess.CompletedProcess[bytes]:
     encoding = sys.stdout.encoding if text else None
     if env:
@@ -83,6 +87,7 @@ def exec_command(
             cwd=cwd,
             capture_output=capture_output,
             encoding=encoding,
+            timeout=timeout,
         )
 
 

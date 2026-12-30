@@ -23,6 +23,7 @@ from competitive_verifier.models import (
     TestcaseResult,
     VerifcationTimeoutError,
     VerificationResult,
+    remaining_seconds,
 )
 
 from . import gnu
@@ -290,6 +291,7 @@ def special_judge(
     *,
     input_path: pathlib.Path,
     expected_output_path: pathlib.Path | None,
+    deadline: float = float("inf"),
 ) -> bool:
     with tempfile.TemporaryDirectory() as tempdir:
         actual_output_path = pathlib.Path(tempdir) / "actual.out"
@@ -307,7 +309,10 @@ def special_judge(
         ]
 
         logger.debug("$ %s", command)
-        info = measure_command(command)
+        timeout = remaining_seconds(deadline)
+        info = measure_command(command, timeout=timeout)
+    if timeout is not None and info.returncode is None:
+        raise VerifcationTimeoutError
     logger.debug("judge's output: %s", Printer(info.answer or ""))
     return info.returncode == 0
 
@@ -340,15 +345,26 @@ def single_case(
     try:
         logger.info("%s: start", test_name)
 
+        # The deadline of the whole verification may come before TLE.
+        timeout = args.tle
+        remaining = remaining_seconds(args.deadline)
+        until_deadline = remaining is not None and (
+            timeout is None or remaining < timeout
+        )
+        if until_deadline:
+            timeout = remaining
+
         # run the binary
         with test_input_path.open("rb") as infp:
             info = measure_command(
                 args.command,
                 env=args.env,
                 stdin=infp,
-                timeout=args.tle,
+                timeout=timeout,
                 gnu_time=True,
             )
+            if until_deadline and info.returncode is None:
+                raise VerifcationTimeoutError
             answer = info.answer or ""
             elapsed: float = info.elapsed
             memory: float | None = info.memory
@@ -359,6 +375,7 @@ def single_case(
                 answer,
                 input_path=test_input_path,
                 expected_output_path=test_output_path,
+                deadline=args.deadline,
             )
             if args.problem.checker
             else compare_answer(answer, test_output_path.read_text(), error=args.error)
